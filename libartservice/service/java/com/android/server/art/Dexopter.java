@@ -414,7 +414,8 @@ public abstract class Dexopter<DexInfoType extends DetailedDexInfo> {
                 }
             } else if (mInjector.isLauncherPackage(mPkgState.getPackageName())) {
                 targetCompilerFilter = printAdjustCompilerFilterReason(targetCompilerFilter,
-                        "speed-profile", "the package is a launcher package", dexInfo.dexPath());
+                        getLauncherCompilerFilter(), "the package is a launcher package",
+                        dexInfo.dexPath());
             }
 
             Callback<AdjustCompilerFilterCallback, Void> callback =
@@ -472,6 +473,19 @@ public abstract class Dexopter<DexInfoType extends DetailedDexInfo> {
         }
 
         return targetCompilerFilter;
+    }
+
+    @NonNull
+    private String getLauncherCompilerFilter() {
+        String compilerFilter = SystemProperties.get("dalvik.vm.launchercompilerfilter");
+        if (compilerFilter.isEmpty()) {
+            return "speed-profile";
+        }
+        if (!Utils.isValidArtServiceCompilerFilter(compilerFilter)) {
+            throw new IllegalStateException(
+                    "Got invalid compiler filter  + compilerFilter +  for the launcher");
+        }
+        return compilerFilter;
     }
 
     @NonNull
